@@ -73,7 +73,7 @@ def plot_probabilities(axes, xx, yy, probabilities, class_names):
     
 
 
-# Task #2, slides 50–52 — binary decision plane
+# Task #2, slides 50–52 — binary decision plane 三维线性决策边界的可视化
 def plot_boundary_3d(ax, model, X, y):
      # TODO C: observed points + linear binary 0.5 boundary plane.
      # The supplied binary model is fitted in raw feature units.
@@ -105,13 +105,15 @@ def plot_boundary_3d(ax, model, X, y):
         x2_grid.ravel(),
         x3_grid.ravel(),
         x4_grid.ravel(),
-    ])
+    ]) # ravel把二维数组展开为一维，column——stack把三个一维数组按列拼接起来
 
-    boundary_probabilities = model.predict_proba(boundary_points)
+    boundary_probabilities = model.predict_proba(boundary_points) 
 
     assert np.isfinite(boundary_probabilities).all(), "边界概率存在无效值"
     assert np.allclose(
-        boundary_probabilities, 0.5, atol=1e-8
+        boundary_probabilities, 
+        0.5, 
+        atol=1e-8
     ), "计算出的平面不满足两类概率均为 0.5"
 
     print("3D boundary probability check passed")
@@ -123,10 +125,11 @@ def plot_boundary_3d(ax, model, X, y):
     visible = (x4_grid >= z_min) & (x4_grid <= z_max)
     surface_z = np.where(visible, x4_grid, np.nan)
 
+    #绘制决策平面
     ax.plot_surface(
-        x2_grid,
-        x3_grid,
-        surface_z,
+        x2_grid, #X坐标
+        x3_grid, #Y坐标
+        surface_z, #Z坐标
         color="gray",
         alpha=0.3,
         linewidth=0,
@@ -176,7 +179,7 @@ def plot_probability_3d(ax, model, X, y):
     x4_values = np.linspace(X[:, 2].min(), X[:, 2].max(), 11)
 
     x2_grid, x3_grid, x4_grid = np.meshgrid(
-        x2_values, x3_values, x4_values, indexing="ij"
+        x2_values, x3_values, x4_values, indexing="ij"#按照输入数组的顺序组织网格维度
     )
 
     probes = np.column_stack([
@@ -207,7 +210,7 @@ def plot_probability_3d(ax, model, X, y):
         probes[:, 0],
         probes[:, 1],
         probes[:, 2],
-        c=p_virginica,
+        c=p_virginica,#散点颜色由预测概率决定
         cmap="viridis",
         vmin=0,
         vmax=1,
@@ -218,10 +221,10 @@ def plot_probability_3d(ax, model, X, y):
 
     colorbar = ax.figure.colorbar(
         points, ax=ax, shrink=0.65, pad=0.12
-    )
+    )#添加颜色条
     colorbar.set_label("P(virginica)")
 
-    # 4. 用较大的空心标记叠加真实花朵。
+    # 4. 用较大的空心标记叠加真实花朵。让真实花朵与密集的概率网格点有区别
     for label, name, color, marker in [
         (1, "versicolor", "#EEAA33", "o"),
         (2, "virginica", "#228833", "^"),
