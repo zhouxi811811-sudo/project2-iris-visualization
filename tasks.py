@@ -7,35 +7,35 @@ def plot_regions(ax, xx, yy, region, X, y):
        # 三种颜色依次对应类别 0、1、2。
     class_cmap = ListedColormap(["#4477AA", "#EEAA33", "#228833"])
     levels = [-0.5, 0.5, 1.5, 2.5]
-    class_norm = BoundaryNorm(levels, class_cmap.N)
+    class_norm = BoundaryNorm(levels, class_cmap.N)#把数值映射到颜色区间
 
-    # 背景表示模型预测；半透明填色让真实散点更容易看清。
+    # 绘制背景决策区域；半透明填色让真实散点更容易看清。
     ax.contourf(
         xx,
         yy,
-        region,
-        levels=levels,
-        cmap=class_cmap,
-        norm=class_norm,
-        alpha=0.25,
+        region, #每个位置的预测类别
+        levels=levels, #类别的分界区间
+        cmap=class_cmap, #颜色表
+        norm=class_norm, #数值与颜色的对应规则
+        alpha=0.25, #背景透明度
     )
-    # 每个点代表一朵真实花，颜色表示真实类别。
+    # 绘制真实数据点
     points = ax.scatter(
-        X[:, 0],
+        X[:, 0], #取出所有花朵的第一个特征
         X[:, 1],
-        c=y,
+        c=y, #根据花朵的真实类别决定散点颜色
         cmap=class_cmap,
         norm=class_norm,
-        edgecolors="black",
-        s=35,
-        zorder=2,
+        edgecolors="black", #给散点添加黑色边框
+        s=35, #设置散点大小
+        zorder=2, #让散点显示在背景上层
     )
 
     ax.set_xlabel("Petal length (cm)")
     ax.set_ylabel("Petal width (cm)")
     ax.set_title("Predicted regions and observed flowers")
 
-    handles, _ = points.legend_elements()
+    handles, _ = points.legend_elements() #从散点对象中生成图例标记
     ax.legend(
         handles,
         ["setosa", "versicolor", "virginica"],
@@ -48,10 +48,11 @@ def plot_regions(ax, xx, yy, region, X, y):
 
 # Task #1, slides 47–49 — probability maps for each classifier
 def plot_probabilities(axes, xx, yy, probabilities, class_names):
-    # TODO B: one panel per class, same 0..1 levels and meaningful colorbars.
+    # TODO B: one panel per class, same 0..1 levels and meaningful colorbars.对每个类别的预测概率
      for k, ax in enumerate(axes):
-        class_probability = probabilities[..., k]
-
+        class_probability = probabilities[..., k] #取出第k个类别在二维网格上的概率
+       
+         #绘制概率热力图，将颜色范围统一为0-1
         image = ax.contourf(
             xx,
             yy,
@@ -67,7 +68,7 @@ def plot_probabilities(axes, xx, yy, probabilities, class_names):
         ax.set_xlabel("Petal length (cm)")
         ax.set_ylabel("Petal width (cm)")
 
-        colorbar = ax.figure.colorbar(image, ax=ax)
+        colorbar = ax.figure.colorbar(image, ax=ax) #添加颜色条
         colorbar.set_label("Predicted probability")
     
 
